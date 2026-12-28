@@ -13,5 +13,5 @@ class Armor:
         self.bonus_defense=bonus_defense
         
     def __str__(self):
-        return "{} (+{} DEF)".format(self.name,self.bonus_defnse)
+        return "{} (+{} DEF)".format(self.name, self.bonus_defense)
         
