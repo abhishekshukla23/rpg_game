@@ -4,6 +4,7 @@ from core.equipment import Weapon, Armor
 class Character:
     
     def __init__(self,name,hp,attack,mp=0):
+        self.effects=[]
         self.hp=hp
         self.attack=attack
         self.name=name
@@ -13,6 +14,7 @@ class Character:
         self.mp=mp
         self.skills=[]
         self.max_hp=hp
+        
         
     def take_damage(self,amount):
         reduced=max(0,amount-self.get_total_defense())
@@ -37,10 +39,9 @@ class Character:
         self.armor=armor
         
     def get_total_defense(self):
-        if self.armor:
-            return self.armor.bonus_defense
-        else:
-            return 0
+       armor_def = self.armor.bonus_defense if self.armor else 0
+       effect_def = sum(getattr(e, "bonus_defense", 0) for e in self.effects)
+       return armor_def + effect_def
 
     def heal(self,amount):
         self.hp=min(self.max_hp,self.hp+amount)
@@ -55,6 +56,25 @@ class Character:
         self.mp=max(0,self.mp-skill.mp_cost)
         
         return skill.use(self,target)
+    def restore_mp(self,amount):
+        self.mp=min(self.max_mp,self.mp+amount)
+        
+    def add_effect(self,effect):
+        self.effects.append(effect)
+        
+    def is_stunned(self):
+        return any(e.name=="Stun" for e in self.effects)
+    
+    def process_effects(self):
+        messages=[]
+        for effect in self.effects[:]:
+            messages.append(effect.apply_turn(self))
+            if effect.isExpired():
+                self.effects.remove(effect)
+            
+               
+        return messages
+            
         
 class Warrior(Character):
     
@@ -99,10 +119,11 @@ class Archer(Character):
     
     
 class Enemy(Character):
-    def __init__(self, name, hp=60, attack=10,xp_reward=25):
-        self.xp_reward=xp_reward
+    def __init__(self, name,hp=60, attack=10,xp_reward=25,ai=None):
         super().__init__(name, hp, attack)
-    
+        self.xp_reward=xp_reward
+        self.ai=ai
+        
     
     
     
